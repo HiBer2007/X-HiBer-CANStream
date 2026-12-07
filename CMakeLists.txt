@@ -1,9 +1,9 @@
 # -----------------------------------------------------------------------------
 # X-HiBer-CANStream —— 把 UART/类 UART/内部产生的字节流经 CAN 透传到对端设备。
 #
-# 依赖：X-HiBer-Base、X-HiBer-CAN、X-HiBer-CANP、X-HiBer-UART
+# 依赖：X-HiBer-OS、X-HiBer-CAN、X-HiBer-CANP、X-HiBer-UART
 # 用法：
-#   add_subdirectory(submodules/X-HiBer-Base)
+#   add_subdirectory(submodules/X-HiBer-OS)
 #   add_subdirectory(submodules/X-HiBer-CANStream)
 #   target_link_libraries(app PRIVATE xhiber_canstream)
 # -----------------------------------------------------------------------------
@@ -28,7 +28,7 @@ target_include_directories(xhiber_canstream PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
 
-target_link_libraries(xhiber_canstream PUBLIC xhiber_base xhiber_base_os xhiber_can xhiber_canp xhiber_uart)
+target_link_libraries(xhiber_canstream PUBLIC xhiber_os xhiber_can xhiber_canp xhiber_uart)
 
 set_target_properties(xhiber_canstream PROPERTIES
     C_STANDARD 23
