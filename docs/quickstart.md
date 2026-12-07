@@ -9,7 +9,7 @@ git submodule add https://github.com/HiBer2007/X-HiBer-CANStream.git submodules/
 ```
 
 ```cmake
-add_subdirectory(submodules/X-HiBer-Base)
+add_subdirectory(submodules/X-HiBer-OS)
 add_subdirectory(submodules/X-HiBer-CAN)
 add_subdirectory(submodules/X-HiBer-CANP)
 add_subdirectory(submodules/X-HiBer-UART)
