@@ -184,7 +184,13 @@ XH_Status XH_CANS_Open(const XH_CANS_Config *cfg, void **out)
   s.cfg.credit = (cfg->credit != 0u) ? cfg->credit : kDefaultCredit;
   CopyName(s.name, (cfg->name != nullptr) ? cfg->name : "stream", sizeof(s.name));
 
-  const XH_Status st = XH::CANP::Type::Register(s.name, cfg->type_id, nullptr, &s.type);
+  /* 必须显式给出类型配置：max_size 要覆盖一整块流数据，否则 CANP 会拒绝发送 */
+  XH_CANP_TypeCfg tcfg;
+  tcfg.max_size = static_cast<uint16_t>(s.cfg.chunk + 8u);
+  tcfg.rx_slots = 2u;
+  tcfg.with_crc = false;
+  tcfg.use_ccm = cfg->use_ccm;
+  const XH_Status st = XH::CANP::Type::Register(s.name, cfg->type_id, &tcfg, &s.type);
   if (st != XH_STATUS_OK) {
     s.used = false;
     return st;
