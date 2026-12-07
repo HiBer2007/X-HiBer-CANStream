@@ -40,7 +40,7 @@ XH::CANS::Core::Start();
 XH_CANS_StartThreads();          // RTOS 启动后调用一次
 ```
 
-C 工程用 `xh_cans_c.h` 的 `XH_CANS_*`，与上面一一对应。
+C 工程用 `xh_cans.h` 的 `XH_CANS_*`，与上面一一对应。
 
 ## 快速开始
 

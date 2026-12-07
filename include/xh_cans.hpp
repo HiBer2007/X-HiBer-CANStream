@@ -10,7 +10,7 @@
 #ifndef XH_CANS_HPP
 #define XH_CANS_HPP
 
-#include "xh_cans_c.h"
+#include "xh_cans.h"
 
 namespace XH {
 namespace CANS {

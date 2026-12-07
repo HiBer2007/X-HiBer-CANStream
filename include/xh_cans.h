@@ -1,5 +1,5 @@
 /**
- * @file    xh_cans_c.h
+ * @file    xh_cans.h
  * @brief   X-HiBer-CANStream 的 C ABI 接口。
  *
  * 把"源端字节流"（UART/USB CDC/内部产生）经 CAN 透传到对端设备：
