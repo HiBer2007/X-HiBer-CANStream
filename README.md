@@ -16,7 +16,7 @@
 - **多管道**：最多 4 个独立会话，每个会话独立的 `type_id` 与重组状态
 - **背压流控**：每 Poll 最多推进 `credit` 块；CANP 发送槽满时立即停手、数据留在源端缓冲，`paused_count` 记录被压次数
 - **任意源/汇**：UART 端口、USB CDC，或你自己的回调（`src_fn` / `dst_fn`）
-- **独立线程**：`cfg.thread.name` 非空时由 `XH_CANS_StartThreads()` 建线程，与业务线程隔离
+- **独立线程**：`cfg.thread.name` 非空时由 `XH_CANS_v1_StartThreads()` 建线程，与业务线程隔离
 - 依赖 `X-HiBer-CANP`、`X-HiBer-UART`；可选 `X-HiBer-CCM`
 
 ## C++ 接口（权威）
@@ -37,7 +37,7 @@ XH_CANS_Config cfg = {.name = "uart6",
 XH::CANS::Session s;
 XH::CANS::Session::Open(&cfg, &s);
 XH::CANS::Core::Start();
-XH_CANS_StartThreads();          // RTOS 启动后调用一次
+XH_CANS_v1_StartThreads();          // RTOS 启动后调用一次
 ```
 
 C 工程用 `xh_cans.h` 的 `XH_CANS_*`，与上面一一对应。
@@ -68,7 +68,7 @@ CAN tx=6882 rx=6248 gaps=1756 bad=0 pkt=200/192 cs=0/201/2412 pbad=1 plen=100 cs
 
 - **线程栈**：接入流式会话后调用链变深（`Poll → StepSession → PushSink → UART Write → PumpTx → HAL`），
   线程栈建议 **≥ 2 KB**。栈不够时表现为 HardFault 且捕获帧是乱码（`pc` 不是合法地址）——先查栈，别查指针。
-- `XH_CANS_Open` 内部注册 CANP 类型时要求显式 `max_size`，库已按 `chunk + 8` 自动给出。
+- `XH_CANS_v1_Open` 内部注册 CANP 类型时要求显式 `max_size`，库已按 `chunk + 8` 自动给出。
 - 带宽上限：CAN 1 Mbps 下 12 字节载荷需要 4 帧/包；与其它业务共享时要预留带宽。
 
 ## 文档
