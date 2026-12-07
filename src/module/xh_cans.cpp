@@ -129,7 +129,7 @@ void SessionThread(void *arg)
   auto *s = static_cast<SessionImpl *>(arg);
   for (;;) {
     StepSession(s);
-    XH_OS_Delay(2u);
+    XH_OS_v1_Delay(2u);
   }
 }
 
@@ -245,7 +245,7 @@ extern "C" XH_Status XH_CANS_StartThreads(void)
     if (tcfg.stack_size == 0u) {
       tcfg.stack_size = kDefaultStack;
     }
-    const XH_Status st = XH_OS_ThreadCreate(&tcfg, SessionThread, &s, &s.thread);
+    const XH_Status st = XH_OS_v1_ThreadCreate(&tcfg, SessionThread, &s, &s.thread);
     if (st != XH_STATUS_OK) {
       return st;
     }
