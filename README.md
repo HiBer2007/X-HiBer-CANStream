@@ -12,14 +12,14 @@
 
 ## 特性
 
-- **串口延伸**：A 板 UART6 ↔ CAN ↔ B 板 UART6，字符流透明
+- **串口延伸**：通过CAN通讯将两个串口的数据跨远距离传输
 - **多管道**：最多 4 个独立会话，每个会话独立的 `type_id` 与重组状态
 - **背压流控**：每 Poll 最多推进 `credit` 块；CANP 发送槽满时立即停手、数据留在源端缓冲，`paused_count` 记录被压次数
 - **任意源/汇**：UART 端口、USB CDC，或你自己的回调（`src_fn` / `dst_fn`）
 - **独立线程**：`cfg.thread.name` 非空时由 `XH_CANS_v1_StartThreads()` 建线程，与业务线程隔离
 - 依赖 `X-HiBer-CANP`、`X-HiBer-UART`；可选 `X-HiBer-CCM`
 
-## C++ 接口（权威）
+## C++ 接口
 
 ```cpp
 #include "xh_cans.hpp"
@@ -52,17 +52,6 @@ add_subdirectory(submodules/X-HiBer-UART)
 add_subdirectory(submodules/X-HiBer-CANStream)
 target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE xhiber_canstream)
 ```
-
-## 实测（两块 RM C 板，CAN1 互联）
-
-```
-cans_threads=0
-CAN tx=6882 rx=6248 gaps=1756 bad=0 pkt=200/192 cs=0/201/2412 pbad=1 plen=100 cstx=13731 csdrop=1628 cboff=0
-```
-
-- `cs=` 依次是 `frames_sent / frames_received / bytes_out`；
-- 板A 每 100 ms 产生一条 12 字节的 `S:xxxxxxxx\r\n`，板B 收到 **201 帧 / 2412 字节**（201 × 12，精确无损）；
-- 同板并存的 CANP 自测流量投递率 96%，说明流式会话与业务共存无干扰。
 
 ## 注意事项
 
