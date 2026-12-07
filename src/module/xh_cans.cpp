@@ -31,6 +31,8 @@ struct SessionImpl {
   XH_CANS_Config cfg;
   XH::CANP::Type type;
   uint8_t buf[kMaxChunk];
+  /* 定长记录模式：源端不足一条记录时先攒在这里 */
+  uint16_t pend_len;
   XH_CANS_Stats stats;
   XH_OS_Thread thread;
 };
@@ -62,6 +64,30 @@ SessionImpl *AsSession(void *h)
 /** @brief 从源端取一块数据，返回字节数；0 表示暂无数据。 */
 uint32_t PullSource(SessionImpl *s)
 {
+  if (s->cfg.record == XH_CANS_RECORD_FIXED) {
+    /* 定长记录：凑满一整条才交给 CAN。SPI 事务必须整条对齐，
+       否则对端无法判断一次 CS 事务在哪里结束。 */
+    const uint32_t need = s->cfg.record_len;
+    if (need == 0u) {
+      return 0u;
+    }
+    while (s->pend_len < need) {
+      const uint32_t room = need - s->pend_len;
+      uint32_t got = 0u;
+      if (s->cfg.src_port != nullptr) {
+        got = XH::UART::Port(s->cfg.src_port).Read(s->buf + s->pend_len, room, 0u);
+      } else if (s->cfg.src_fn != nullptr) {
+        got = s->cfg.src_fn(s->cfg.src_ctx, s->buf + s->pend_len, room);
+      }
+      if (got == 0u) {
+        return 0u; /* 还不足一条，下轮再试 */
+      }
+      s->pend_len = static_cast<uint16_t>(s->pend_len + got);
+    }
+    s->pend_len = 0u; /* 整条已取走 */
+    return need;
+  }
+
   if (s->cfg.src_port != nullptr) {
     return XH::UART::Port(s->cfg.src_port).Read(s->buf, s->cfg.chunk, 0u);
   }
@@ -182,6 +208,15 @@ XH_Status XH_CANS_v1_Open(const XH_CANS_Config *cfg, void **out)
                     ? ((cfg->chunk > kMaxChunk) ? kMaxChunk : cfg->chunk)
                     : kDefaultChunk;
   s.cfg.credit = (cfg->credit != 0u) ? cfg->credit : kDefaultCredit;
+  s.cfg.record = cfg->record;
+  s.cfg.record_len = cfg->record_len;
+  s.pend_len = 0u;
+  if ((cfg->record == XH_CANS_RECORD_FIXED) &&
+      ((cfg->record_len == 0u) || (cfg->record_len > s.cfg.chunk))) {
+    /* 一条记录必须能装进一个 CANP 包，否则边界无从保证 */
+    s.used = false;
+    return XH_STATUS_ARG_ERR;
+  }
   CopyName(s.name, (cfg->name != nullptr) ? cfg->name : "stream", sizeof(s.name));
 
   /* 必须显式给出类型配置：max_size 要覆盖一整块流数据，否则 CANP 会拒绝发送 */
