@@ -8,7 +8,7 @@
  *     → 每块打成**一个 CANP 包**（CANP 负责分片、重传、乱序重组）
  *     → 对端 CANP 重组完成 → 写入目标（UART 端口 / 内部回调）
  *
- * 流控：CANP 的发送槽只有两个，`XH_CANP_Send` 返回 FULL 就是天然的背压信号。
+ * 流控：CANP 的发送槽只有两个，`XH_CANP_v1_Send` 返回 FULL 就是天然的背压信号。
  *       这里把"每 Poll 最多取 credit 块"和"FULL 即停"两件事结合：
  *       对端或总线跟不上时不会继续从源端抽数据，`paused_count` 记录被压住的次数。
  */
@@ -135,12 +135,12 @@ void SessionThread(void *arg)
 
 }  // namespace
 
-const char *XH_CANS_Version(void)
+const char *XH_CANS_v1_Version(void)
 {
   return "0.1.0";
 }
 
-XH_Status XH_CANS_Init(void)
+XH_Status XH_CANS_v1_Init(void)
 {
   for (uint32_t i = 0u; i < kMaxSessions; ++i) {
     s_sessions[i].used = false;
@@ -151,12 +151,12 @@ XH_Status XH_CANS_Init(void)
   return XH_STATUS_OK;
 }
 
-XH_Status XH_CANS_Start(void)
+XH_Status XH_CANS_v1_Start(void)
 {
   return s_initialized ? XH_STATUS_OK : XH_STATUS_STATE_ERR;
 }
 
-XH_Status XH_CANS_Open(const XH_CANS_Config *cfg, void **out)
+XH_Status XH_CANS_v1_Open(const XH_CANS_Config *cfg, void **out)
 {
   if (out != nullptr) {
     *out = nullptr;
@@ -203,7 +203,7 @@ XH_Status XH_CANS_Open(const XH_CANS_Config *cfg, void **out)
   return XH_STATUS_OK;
 }
 
-XH_Status XH_CANS_Close(void *session)
+XH_Status XH_CANS_v1_Close(void *session)
 {
   SessionImpl *s = AsSession(session);
   if (s == nullptr) {
@@ -213,7 +213,7 @@ XH_Status XH_CANS_Close(void *session)
   return XH_STATUS_OK;
 }
 
-void XH_CANS_Poll(void)
+void XH_CANS_v1_Poll(void)
 {
   if (!s_initialized) {
     return;
@@ -223,7 +223,7 @@ void XH_CANS_Poll(void)
   }
 }
 
-XH_Status XH_CANS_GetStats(void *session, XH_CANS_Stats *out)
+XH_Status XH_CANS_v1_GetStats(void *session, XH_CANS_Stats *out)
 {
   SessionImpl *s = AsSession(session);
   if ((s == nullptr) || (out == nullptr)) {
@@ -234,7 +234,7 @@ XH_Status XH_CANS_GetStats(void *session, XH_CANS_Stats *out)
 }
 
 /* 会话线程的创建放在这里：Open 时若配置了线程名，就立刻起线程。 */
-extern "C" XH_Status XH_CANS_StartThreads(void)
+extern "C" XH_Status XH_CANS_v1_StartThreads(void)
 {
   for (uint32_t i = 0u; i < s_count; ++i) {
     SessionImpl &s = s_sessions[i];
@@ -259,24 +259,24 @@ extern "C" XH_Status XH_CANS_StartThreads(void)
 namespace XH {
 namespace CANS {
 
-XH_Status Core::Init() { return XH_CANS_Init(); }
-XH_Status Core::Start() { return XH_CANS_Start(); }
-void Core::Poll() { XH_CANS_Poll(); }
-const char *Core::Version() { return XH_CANS_Version(); }
+XH_Status Core::Init() { return XH_CANS_v1_Init(); }
+XH_Status Core::Start() { return XH_CANS_v1_Start(); }
+void Core::Poll() { XH_CANS_v1_Poll(); }
+const char *Core::Version() { return XH_CANS_v1_Version(); }
 
 XH_Status Session::Open(const XH_CANS_Config *cfg, Session *out)
 {
   void *handle = nullptr;
-  const XH_Status st = XH_CANS_Open(cfg, &handle);
+  const XH_Status st = XH_CANS_v1_Open(cfg, &handle);
   if (out != nullptr) {
     out->handle_ = handle;
   }
   return st;
 }
 
-XH_Status Session::Close() { return XH_CANS_Close(handle_); }
+XH_Status Session::Close() { return XH_CANS_v1_Close(handle_); }
 
-XH_Status Session::Stats(XH_CANS_Stats *out) { return XH_CANS_GetStats(handle_, out); }
+XH_Status Session::Stats(XH_CANS_Stats *out) { return XH_CANS_v1_GetStats(handle_, out); }
 
 }  // namespace CANS
 }  // namespace XH

@@ -53,24 +53,24 @@ typedef struct XH_CANS_Stats {
   uint32_t dropped;
 } XH_CANS_Stats;
 
-XH_Status XH_CANS_Init(void);
-XH_Status XH_CANS_Start(void);
+XH_Status XH_CANS_v1_Init(void);
+XH_Status XH_CANS_v1_Start(void);
 
 /** @brief 打开一个会话。 */
-XH_Status XH_CANS_Open(const XH_CANS_Config *cfg, void **out);
+XH_Status XH_CANS_v1_Open(const XH_CANS_Config *cfg, void **out);
 
 /** @brief 关闭会话。 */
-XH_Status XH_CANS_Close(void *session);
+XH_Status XH_CANS_v1_Close(void *session);
 
 /** @brief 无 RTOS 时的泵（按会话顺序推进）。 */
-void XH_CANS_Poll(void);
+void XH_CANS_v1_Poll(void);
 
 /** @brief 为配置了 thread.name 的会话创建线程（在 RTOS 启动后调用一次）。 */
-XH_Status XH_CANS_StartThreads(void);
+XH_Status XH_CANS_v1_StartThreads(void);
 
-XH_Status XH_CANS_GetStats(void *session, XH_CANS_Stats *out);
+XH_Status XH_CANS_v1_GetStats(void *session, XH_CANS_Stats *out);
 
-const char *XH_CANS_Version(void);
+const char *XH_CANS_v1_Version(void);
 
 #ifdef __cplusplus
 } /* extern "C" */
