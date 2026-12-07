@@ -1,13 +1,48 @@
 /**
  * @file    xh_cans.hpp
- * @brief   X-HiBer-CANStream 的 C++ 推荐接口。
+ * @brief   X-HiBer-CANStream 的权威接口（C++）。
+ *
+ * 把"源端字节流"（UART/USB CDC/内部产生）经 CAN 透传到对端设备：
+ *   源 → 分块 → CANP（分片/重传/重组）→ 对端 → 写入目标端口。
+ *
+ * 约定：无虚函数、无异常、无 RTTI、无动态分配；会话句柄内嵌在对象里。
  */
 #ifndef XH_CANS_HPP
 #define XH_CANS_HPP
 
 #include "xh_cans_c.h"
 
-/** @brief 会话句柄（不透明，M5 起提供成员函数）。 */
-using XH_CANS_Session = void *;
+namespace XH {
+namespace CANS {
+
+/** @brief 流式子系统的全局初始化与泵。 */
+class Core {
+ public:
+  static XH_Status Init();
+  static XH_Status Start();
+  /** @brief 周期泵：推进所有会话（无会话线程时由用户线程调用）。 */
+  static void Poll();
+  static const char *Version();
+};
+
+/** @brief 一个流会话（一个方向一条，双向各开一个）。 */
+class Session {
+ public:
+  Session() = default;
+  explicit Session(void *handle) : handle_(handle) {}
+
+  static XH_Status Open(const XH_CANS_Config *cfg, Session *out);
+  XH_Status Close();
+  XH_Status Stats(XH_CANS_Stats *out);
+
+  void *Handle() const { return handle_; }
+  explicit operator bool() const { return handle_ != nullptr; }
+
+ private:
+  void *handle_ = nullptr;
+};
+
+}  // namespace CANS
+}  // namespace XH
 
 #endif /* XH_CANS_HPP */

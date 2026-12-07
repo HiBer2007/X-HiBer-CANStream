@@ -65,6 +65,9 @@ XH_Status XH_CANS_Close(void *session);
 /** @brief 无 RTOS 时的泵（按会话顺序推进）。 */
 void XH_CANS_Poll(void);
 
+/** @brief 为配置了 thread.name 的会话创建线程（在 RTOS 启动后调用一次）。 */
+XH_Status XH_CANS_StartThreads(void);
+
 XH_Status XH_CANS_GetStats(void *session, XH_CANS_Stats *out);
 
 const char *XH_CANS_Version(void);
