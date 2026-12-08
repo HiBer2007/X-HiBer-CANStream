@@ -219,6 +219,10 @@ void App_Init(void *uart6_port)
 | --- | --- |
 | [docs/quickstart.md](docs/quickstart.md) | 引入、初始化时序、串口延伸示例、定长记录示例、无 RTOS 用法、常见问题 |
 
+## 性能与资源开销
+
+链接期占用取自真实固件 Release 映像的逐库统计（`-Os`）：FLASH 926 B / SRAM 1065 B。
+
 ## 版本
 
 - 库版本：`0.1.0`（`XH_CANS_v1_Version()`）。
