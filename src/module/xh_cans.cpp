@@ -155,7 +155,7 @@ void SessionThread(void *arg)
   auto *s = static_cast<SessionImpl *>(arg);
   for (;;) {
     StepSession(s);
-    XH_OS_v1_Delay(2u);
+    XH_OS_v1_Delay(1u); /* 会话线程 1ms：SPI-over-CAN 的往返延迟主要由这个周期决定 */
   }
 }
 
